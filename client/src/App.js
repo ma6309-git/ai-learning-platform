@@ -1,5 +1,6 @@
-import React, { useState, useRef } from "react"; // הוספנו את useState כאן
+import React, { useState, useRef } from "react";
 import { useSelector } from "react-redux";
+// ייבוא רכיבי העיצוב המרכזיים של Material UI
 import {
   ThemeProvider,
   CssBaseline,
@@ -12,34 +13,44 @@ import {
   Stack,
 } from "@mui/material";
 
-// הגדרות RTL (עברית)
+// הגדרות RTL (Right-to-Left) - דרוש כדי שהעיצוב יתהפך ויתאים לעברית בצורה מושלמת
 import { CacheProvider } from "@emotion/react";
 import createCache from "@emotion/cache";
 import { prefixer } from "stylis";
 import rtlPlugin from "stylis-plugin-rtl";
 
+// ייבוא הקבצים והקומפוננטות שבנינו
 import theme from "./theme";
 import Auth from "./components/Auth";
 import Dashboard from "./components/Dashboard";
-import AdminPanel from "./components/AdminPanel"; // ודאי שייבאת את האדמין
+import AdminPanel from "./components/AdminPanel";
 
-// יצירת ה-Cache עבור עיצוב מימין לשמאל
+// יצירת "מנוע" ה-RTL: הופך את כל ה-Padding, Margin ויישור הטקסט לצד ימין
 const cacheRtl = createCache({
   key: "muirtl",
   stylisPlugins: [prefixer, rtlPlugin],
 });
 
 function App() {
-  // --- כאן הגדרת המשתנים שחסרו לך ---
-  const [view, setView] = useState("dashboard"); // 'dashboard' או 'admin'
-  const { userInfo } = useSelector((state) => state.user);
-  const historyRef = useRef(null);
+  /**
+   * ניהול מצב הניווט: המשתנה view קובע איזה מסך יוצג למשתמש מחובר
+   * 'dashboard' - מסך הלמידה הראשי
+   * 'admin' - פאנל הניהול (למנהלים בלבד)
+   */
+  const [view, setView] = useState("dashboard");
 
-  // פונקציה לגלילה חלקה להיסטוריה
+  // משיכת פרטי המשתמש מה-Store הגלובלי (Redux)
+  const { userInfo } = useSelector((state) => state.user);
+
+  /**
+   * פונקציה לגלילה חלקה להיסטוריית הלמידה.
+   * אם המשתמש נמצא כרגע בתוך פאנל הניהול, הפונקציה קודם מחזירה אותו
+   * למסך הדאשבורד ורק אז מבצעת את הגלילה.
+   */
   const scrollToHistory = () => {
-    // אם אנחנו באדמין, קודם נעבור לדאשבורד ואז נגלול
     if (view !== "dashboard") {
       setView("dashboard");
+      // שימוש ב-setTimeout כדי לתת ל-React זמן להחליף את המסך לפני הגלילה
       setTimeout(() => {
         const section = document.getElementById("history-section");
         section?.scrollIntoView({ behavior: "smooth" });
@@ -51,20 +62,26 @@ function App() {
   };
 
   return (
+    // CacheProvider דואג שכל העיצוב יתהפך לימין (RTL)
     <CacheProvider value={cacheRtl}>
       <ThemeProvider theme={theme}>
+        {/* הגדרת כיוון כללית לאתר (RTL) */}
         <div dir="rtl">
+          {/* CssBaseline מאפס עיצובי דפדפן ונותן צבע רקע אחיד לפי ה-Theme הכהה */}
           <CssBaseline />
+
+          {/* סרגל ניווט עליון (Navbar) קבוע בראש הדף */}
           <AppBar
             position="sticky"
             elevation={0}
             sx={{
-              backgroundColor: "#0B0F19",
+              backgroundColor: "#0B0F19", // רקע כהה "סטודיו"
               borderBottom: "1px solid #1F2937",
               color: "white",
             }}
           >
             <Toolbar>
+              {/* לוגו האתר - לחיצה עליו מחזירה למסך הראשי */}
               <Typography
                 variant="h5"
                 sx={{
@@ -78,8 +95,11 @@ function App() {
                 LEARN WITH AI
               </Typography>
 
+              {/* הצגת כפתורים רק במידה והמשתמש מחובר למערכת */}
               {userInfo && (
                 <Stack direction="row" spacing={2} alignItems="center">
+                  
+                  {/* לוגיקת אבטחה: לחצן פאנל הניהול יופיע רק אם תפקיד המשתמש הוא admin */}
                   {userInfo.role === "admin" && (
                     <Button
                       onClick={() => setView("admin")}
@@ -91,6 +111,7 @@ function App() {
                     </Button>
                   )}
 
+                  {/* כפתור גלילה להיסטוריה האישית */}
                   <Button
                     onClick={scrollToHistory}
                     color="inherit"
@@ -99,7 +120,7 @@ function App() {
                     ההיסטוריה שלי
                   </Button>
 
-                  {/* תיקון הבועה הלבנה: שינוי לכהה עם מסגרת */}
+                  {/* בועה מעוצבת המציגה את שם המשתמש המחובר */}
                   <Box
                     sx={{
                       display: "flex",
@@ -123,19 +144,25 @@ function App() {
             </Toolbar>
           </AppBar>
 
+          {/* האזור המרכזי של הדף (Container) */}
           <Container maxWidth="lg">
+            {/* 
+              לוגיקת הצגת מסכים:
+              1. אם אין פרטי משתמש (לא מחובר) -> הצג את מסך הכניסה/הרשמה (Auth)
+              2. אם המשתמש מחובר -> בדוק את המשתנה view והצג Dashboard או AdminPanel
+            */}
             {!userInfo ? (
               <Auth />
             ) : (
               <Box sx={{ mt: 2 }}>
-                {/* כאן מתבצעת ההחלפה בין המסכים */}
                 {view === "dashboard" ? <Dashboard /> : <AdminPanel />}
               </Box>
             )}
           </Container>
 
+          {/* פוטר (Footer) פשוט בתחתית הדף */}
           <Box sx={{ py: 6, textAlign: "center", opacity: 0.3 }}>
-            <Typography variant="caption">© 2024 AI Learning MVP</Typography>
+            <Typography variant="caption">© 2024 AI Learning Platform - Practec Task</Typography>
           </Box>
         </div>
       </ThemeProvider>
