@@ -19,23 +19,24 @@ It is a platform where users can choose a category, ask a question, and get a le
 
 First, open your terminal and go to the server folder:
 
-```bash
+
 cd server
 Install all the packages:
 
 npm install
 
-Setup your environment variables:
+## Setup your environment variables:
 
-1. Create a file named .env in the server folder.
-2. Copy the content from .env.example into your new .env file.
-3. Put your OpenAI API key in the OPENAI_API_KEY line.
+- Create a file named .env in the server folder.
+- Copy the content from .env.example into your new .env file.
+- Put your OpenAI API key in the OPENAI_API_KEY line.
 
 Start the server:
 
 npm run dev
 
-2. Frontend (Client)
+### 2. Frontend (Client)
+
 Open a new terminal and go to the client folder:
 
 cd client
@@ -48,7 +49,7 @@ Start the React application:
 
 npm start
 
-Features in the app:
+## Features in the app:
  - Register / Login: Users enter their name and phone.
  - Select Category: Choose what you want to learn.
  - AI Lesson: Get a smart lesson from GPT.
@@ -59,7 +60,7 @@ Admin Login:
 
 To see the admin panel, use this phone number: 0500000000
 
-My Assumptions:
+## My Assumptions:
  - I used MongoDB locally.
  - I used Redux Toolkit to manage the data in the frontend.
  - I used Material UI for a clean "Studio AI" dark design.
